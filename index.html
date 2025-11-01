@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Attendance System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(120deg, #f0f3ff, #e6e9ff);
+    }
+    .card {
+      background-color: white;
+      border-radius: 1rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05),
+                  0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      padding: 1.5rem;
+    }
+    .btn-toggle-active {
+      background-color: #4f46e5;
+      color: white;
+    }
+    #success-modal > div {
+        transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <header class="text-center mb-8">
+      <div class="inline-flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl p-3 w-16 h-16 mx-auto mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-bold text-gray-800">Student Attendance System</h1>
+      <p class="text-gray-500 mt-2">Select a date and class to view and manage student attendance</p>
+    </header>
+
+    <main>
+      <!-- Date and Class Selection -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Select Date -->
+        <div class="card">
+          <h2 class="font-semibold text-lg mb-4 flex items-center">
+            <i data-lucide="calendar" class="w-5 h-5 mr-2 text-indigo-500"></i>
+            Select Date
+          </h2>
+          <div class="border rounded-lg p-3 mb-4 flex items-center justify-between">
+            <i data-lucide="calendar-days" class="w-5 h-5 text-gray-500"></i>
+            <span id="current-date" class="font-medium text-gray-700"></span>
+            <div class="w-5 h-5"></div>
+          </div>
+          <div class="flex items-center justify-between mb-4">
+            <button id="prev-day-btn" class="text-sm font-medium text-gray-600 hover:text-indigo-600">&larr; Previous Day</button>
+            <button id="next-day-btn" class="text-sm font-medium text-gray-600 hover:text-indigo-600">Next Day &rarr;</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+            <button id="today-btn" class="bg-green-100 text-green-800 py-2 rounded-lg font-medium">Today</button>
+            <button id="yesterday-btn" class="bg-blue-100 text-blue-800 py-2 rounded-lg font-medium">Yesterday</button>
+            <button id="two-days-ago-btn" class="bg-purple-100 text-purple-800 py-2 rounded-lg font-medium">2 Days Ago</button>
+            <button id="last-week-btn" class="bg-orange-100 text-orange-800 py-2 rounded-lg font-medium">Last Week</button>
+          </div>
+        </div>
+
+        <!-- Select Class -->
+        <div class="card">
+          <h2 class="font-semibold text-lg mb-4 flex items-center">
+            <i data-lucide="users" class="w-5 h-5 mr-2 text-purple-500"></i>
+            Select Class
+          </h2>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <i data-lucide="book-marked" class="w-5 h-5 text-gray-400"></i>
+            </div>
+            <select id="class-select" class="w-full pl-10 pr-4 py-3 border rounded-lg bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="none" selected disabled>Choose a class</option>
+              <option value="math">Mathematics 101</option>
+              <option value="science">Science 101</option>
+              <option value="history">History 101</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+              <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Section -->
+      <div id="attendance-section" class="card hidden">
+        <div class="flex flex-wrap items-center justify-between mb-4 gap-4">
+          <div>
+            <h3 id="class-title" class="text-xl font-bold text-gray-800"></h3>
+            <p id="class-date" class="text-gray-500"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-medium bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">
+              <span id="student-count">0</span> students
+            </span>
+            <button class="flex items-center gap-2 text-sm bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg">
+              <i data-lucide="download" class="w-4 h-4"></i> Export
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div class="relative col-span-1 md:col-span-2 lg:col-span-2">
+            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+              <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
+            </div>
+            <input id="search-input" type="text" placeholder="Search by name or roll number..." class="w-full pl-10 pr-4 py-2 border rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+          </div>
+          <div class="relative">
+            <select id="filter-status" class="w-full pl-4 pr-10 py-2 border rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option>All Status</option>
+              <option>Present</option>
+              <option>Absent</option>
+              <option>Late</option>
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+              <i data-lucide="chevron-down" class="w-5 h-5 text-gray-400"></i>
+            </div>
+          </div>
+          <button id="mark-all-present" class="flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-lg">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            Mark All Present
+          </button>
+        </div>
+
+        <!-- View Toggle -->
+        <div class="flex justify-center items-center mb-4 bg-gray-100 p-1 rounded-lg max-w-xs mx-auto">
+          <button id="grid-view-btn" class="w-full py-2 px-4 rounded-md text-sm font-medium btn-toggle-active">Grid View</button>
+          <button id="list-view-btn" class="w-full py-2 px-4 rounded-md text-sm font-medium text-gray-600">List View</button>
+        </div>
+
+        <!-- Students -->
+        <div id="student-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Summary -->
+      <div id="summary-section" class="card mt-6 hidden">
+        <h3 class="text-lg font-semibold mb-4 text-center text-gray-700">Attendance Summary</h3>
+        <div class="flex justify-around items-center text-center">
+          <div>
+            <p id="present-count" class="text-4xl font-bold text-green-500">0</p>
+            <p class="text-sm text-gray-500 flex items-center gap-1"><i data-lucide="user-check" class="w-4 h-4"></i>Present</p>
+          </div>
+          <div>
+            <p id="absent-count" class="text-4xl font-bold text-red-500">0</p>
+            <p class="text-sm text-gray-500 flex items-center gap-1"><i data-lucide="user-x" class="w-4 h-4"></i>Absent</p>
+          </div>
+          <div>
+            <p id="late-count" class="text-4xl font-bold text-orange-500">0</p>
+            <p class="text-sm text-gray-500 flex items-center gap-1"><i data-lucide="user-clock" class="w-4 h-4"></i>Late</p>
+          </div>
+        </div>
+        <div class="text-center mt-4">
+          <p class="text-gray-600 font-medium">Attendance Rate: <span id="attendance-rate" class="font-bold text-indigo-600">0%</span></p>
+        </div>
+      </div>
+      
+      <!-- Submit Button -->
+      <div id="submit-container" class="mt-6 text-center hidden">
+        <button id="submit-attendance-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg text-lg shadow-lg transition-transform transform hover:scale-105">
+            Submit Attendance
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Submission Success Modal -->
+  <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+      <div class="bg-white p-8 rounded-2xl shadow-2xl text-center transform transition-all scale-95 opacity-0">
+          <div class="w-16 h-16 bg-green-100 rounded-full mx-auto flex items-center justify-center mb-4">
+              <i data-lucide="check" class="w-10 h-10 text-green-600"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">Success!</h2>
+          <p class="text-gray-600">Attendance has been submitted successfully.</p>
+      </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // --- Student Data ---
+    const students = [
+      { id: 1, name: 'Deepak kumar mishra', roll: '24MCA20259', status: 'none', avatar: '👨‍💼' },
+      { id: 2, name: 'Bipul nandan', roll: '24MCA20264', status: 'none', avatar: '👨‍💼' },
+      { id: 3, name: 'Rahul kumar', roll: '24MCA20233', status: 'none', avatar: '👨‍💼' },
+      { id: 4, name: 'Rajeev Ranjan singh', roll: '24MCA20283', status: 'none', avatar: '👨‍💼' },
+      { id: 5, name: 'Amit kumar', roll: '24MCA20284', status: 'none', avatar: '👨‍💼' },
+      { id: 6, name: 'Badal pandey', roll: '24MCA20274', status: 'none', avatar: '👨‍💼' },
+      { id: 7, name: 'Gourav thakur', roll: '24MCA20298', status: 'none', avatar: '👨‍💼' },
+      { id: 8, name: 'Sawan', roll: '24MCA20300', status: 'none', avatar: '👨‍💼' },
+    ];
+
+    // --- References ---
+    const studentContainer = document.getElementById('student-container');
+    const searchInput = document.getElementById('search-input');
+    const filterStatus = document.getElementById('filter-status');
+    const gridViewBtn = document.getElementById('grid-view-btn');
+    const listViewBtn = document.getElementById('list-view-btn');
+    const classSelect = document.getElementById('class-select');
+    const attendanceSection = document.getElementById('attendance-section');
+    const summarySection = document.getElementById('summary-section');
+    const studentCountEl = document.getElementById('student-count');
+    const submitContainer = document.getElementById('submit-container');
+    const submitBtn = document.getElementById('submit-attendance-btn');
+    const successModal = document.getElementById('success-modal');
+
+    // --- Date Functionality ---
+    const today = new Date();
+    let currentDate = new Date(today);
+
+    const updateDate = (newDate) => {
+      currentDate = newDate;
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const formatted = currentDate.toLocaleDateString('en-US', options);
+      document.getElementById('current-date').textContent = formatted;
+      document.getElementById('class-date').textContent = formatted;
+    };
+
+    document.getElementById('prev-day-btn').onclick = () => updateDate(new Date(currentDate.setDate(currentDate.getDate() - 1)));
+    document.getElementById('next-day-btn').onclick = () => updateDate(new Date(currentDate.setDate(currentDate.getDate() + 1)));
+    document.getElementById('today-btn').onclick = () => updateDate(new Date(today));
+    document.getElementById('yesterday-btn').onclick = () => {
+        const newDate = new Date(today);
+        newDate.setDate(newDate.getDate() - 1);
+        updateDate(newDate);
+    };
+    document.getElementById('two-days-ago-btn').onclick = () => {
+        const newDate = new Date(today);
+        newDate.setDate(newDate.getDate() - 2);
+        updateDate(newDate);
+    };
+    document.getElementById('last-week-btn').onclick = () => updateDate(new Date(new Date(today).setDate(today.getDate() - 7)));
+
+
+    // --- Attendance UI ---
+    let currentView = 'grid';
+    const statusConfig = {
+      present: { text: 'P', icon: 'user-check', color: 'green', label: 'Present' },
+      absent: { text: 'A', icon: 'user-x', color: 'red', label: 'Absent' },
+      late: { text: 'L', icon: 'user-clock', color: 'orange', label: 'Late' },
+    };
+
+    const createStudentCard = (student) => {
+      const isList = currentView === 'list';
+      const container = document.createElement('div');
+      container.className = `student-card-container ${isList ? 'col-span-full' : ''}`;
+      container.dataset.studentId = student.id;
+
+      let cardHTML = `
+        <div class="${isList ? 'flex items-center p-4 border rounded-xl w-full gap-4' : 'p-4 border rounded-xl text-center'} bg-white">
+          <div class="flex items-center gap-4 ${isList ? 'flex-grow text-left' : 'flex-col'}">
+            <div class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-2xl flex-shrink-0">${student.avatar}</div>
+            <div class="min-w-0">
+              <p class="font-semibold text-gray-800 truncate">${student.name}</p>
+              <p class="text-sm text-gray-500">${student.roll}</p>
+            </div>
+          </div>
+          <div class="flex items-center flex-shrink-0 ${isList ? 'gap-2' : 'gap-1 justify-center mt-3'}">`;
+
+      Object.keys(statusConfig).forEach(status => {
+        const cfg = statusConfig[status];
+        const active = student.status === status;
+        cardHTML += `
+          <button data-status="${status}" class="attendance-btn p-2 rounded-lg transition-colors duration-200 flex items-center gap-1 text-sm ${active ? `bg-${cfg.color}-500 text-white shadow` : `bg-${cfg.color}-100 text-${cfg.color}-700 hover:bg-${cfg.color}-200`}">
+            <i data-lucide="${cfg.icon}" class="w-4 h-4"></i>
+            <span>${isList ? cfg.label : cfg.text}</span>
+          </button>`;
+      });
+
+      cardHTML += `</div></div>`;
+      container.innerHTML = cardHTML;
+      return container;
+    };
+
+    const renderStudents = () => {
+      studentContainer.innerHTML = '';
+      const searchTerm = searchInput.value.toLowerCase();
+      const statusFilterVal = filterStatus.value.toLowerCase();
+
+      const filtered = students.filter(s =>
+        (s.name.toLowerCase().includes(searchTerm) || s.roll.toLowerCase().includes(searchTerm)) &&
+        (statusFilterVal === 'all status' || s.status === statusFilterVal)
+      );
+
+      if (currentView === 'list') {
+        studentContainer.className = 'grid grid-cols-1 gap-4';
+      } else {
+        studentContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+      }
+
+      filtered.forEach(s => studentContainer.appendChild(createStudentCard(s)));
+      updateSummary();
+      lucide.createIcons();
+    };
+
+    const updateSummary = () => {
+      const present = students.filter(s => s.status === 'present').length;
+      const absent = students.filter(s => s.status === 'absent').length;
+      const late = students.filter(s => s.status === 'late').length;
+      document.getElementById('present-count').textContent = present;
+      document.getElementById('absent-count').textContent = absent;
+      document.getElementById('late-count').textContent = late;
+      document.getElementById('attendance-rate').textContent = `${Math.round(((present + late) / students.length) * 100) || 0}%`;
+    };
+
+    // --- Event Handlers ---
+    studentContainer.addEventListener('click', e => {
+      const btn = e.target.closest('.attendance-btn');
+      if (!btn) return;
+      const sid = parseInt(e.target.closest('.student-card-container').dataset.studentId);
+      const s = students.find(st => st.id === sid);
+      s.status = s.status === btn.dataset.status ? 'none' : btn.dataset.status;
+      renderStudents();
+    });
+
+    document.getElementById('mark-all-present').onclick = () => { students.forEach(s => s.status = 'present'); renderStudents(); };
+    searchInput.oninput = renderStudents;
+    filterStatus.onchange = renderStudents;
+
+    gridViewBtn.onclick = () => {
+      if (currentView !== 'grid') {
+        currentView = 'grid';
+        gridViewBtn.classList.add('btn-toggle-active');
+        listViewBtn.classList.remove('btn-toggle-active');
+        renderStudents();
+      }
+    };
+    listViewBtn.onclick = () => {
+      if (currentView !== 'list') {
+        currentView = 'list';
+        listViewBtn.classList.add('btn-toggle-active');
+        gridViewBtn.classList.remove('btn-toggle-active');
+        renderStudents();
+      }
+    };
+
+    classSelect.onchange = e => {
+      if (e.target.value === 'none') {
+        attendanceSection.classList.add('hidden');
+        summarySection.classList.add('hidden');
+        submitContainer.classList.add('hidden');
+      } else {
+        students.forEach(s => s.status = 'none');
+        attendanceSection.classList.remove('hidden');
+        summarySection.classList.remove('hidden');
+        submitContainer.classList.remove('hidden');
+        studentCountEl.textContent = students.length;
+        document.getElementById('class-title').textContent = e.target.options[e.target.selectedIndex].text;
+        renderStudents();
+      }
+    };
+
+    submitBtn.onclick = async () => {
+  const className = classSelect.value;
+  const date = currentDate.toISOString().split("T")[0];
+
+  const attendances = students.map(s => ({
+    studentId: s.id,
+    status: s.status
+  }));
+
+  try {
+    const res = await fetch("http://localhost:5000/attendance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ attendances, className, date })
+    });
+
+    if (res.ok) {
+      const modalContent = successModal.querySelector("div");
+      successModal.classList.remove("hidden");
+      lucide.createIcons();
+
+      setTimeout(() => {
+        modalContent.classList.remove("scale-95", "opacity-0");
+        modalContent.classList.add("scale-100", "opacity-100");
+      }, 10);
+
+      setTimeout(() => {
+        modalContent.classList.remove("scale-100", "opacity-100");
+        modalContent.classList.add("scale-95", "opacity-0");
+        setTimeout(() => successModal.classList.add("hidden"), 300);
+      }, 2000);
+    } else {
+      alert("Failed to save attendance in database!");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Server error while saving attendance.");
+  }
+};
+    // Init
+    updateDate(currentDate);
+
+    // --- Check Individual Attendance ---
+    document.addEventListener('DOMContentLoaded', () => {
+      const checkAttendanceBtn = document.getElementById('checkAttendanceBtn');
+      const resultDiv = document.getElementById('attendanceResult');
+      const bar = document.getElementById('attendanceBar');
+      const text = document.getElementById('attendanceText');
+      const studentInfo = document.getElementById('studentInfo');
+
+      if (!checkAttendanceBtn) return;
+
+      checkAttendanceBtn.addEventListener('click', async () => {
+        const studentIdRaw = document.getElementById('studentIdInput').value.trim();
+        if (!studentIdRaw) {
+          alert("Please enter your UID");
+          return;
+        }
+
+        try {
+          const res = await fetch(`http://localhost:5000/attendance/${encodeURIComponent(studentIdRaw)}`);
+          const data = await res.json();
+
+          resultDiv.classList.remove('hidden');
+
+          if (data.error || data.message) {
+            studentInfo.textContent = '';
+            text.textContent = data.message || data.error;
+            bar.style.width = '0%';
+            bar.classList.remove('bg-green-500', 'bg-yellow-400', 'bg-red-500');
+            bar.classList.add('bg-gray-400');
+            return;
+          }
+
+          studentInfo.innerHTML = `<span class="font-bold">${data.name}</span> (Roll: ${data.roll})`;
+          text.textContent = `Attendance: ${data.percentage}% (${data.totalAttendance} / ${data.totalClasses} classes attended)`;
+
+          const percentage = parseFloat(data.percentage) || 0;
+          bar.style.width = `${percentage}%`;
+          bar.classList.remove('bg-green-500', 'bg-yellow-400', 'bg-red-500', 'bg-gray-400');
+          if (percentage >= 75) bar.classList.add('bg-green-500');
+          else if (percentage >= 50) bar.classList.add('bg-yellow-400');
+          else bar.classList.add('bg-red-500');
+        } catch (err) {
+          console.error("Error fetching attendance:", err);
+          alert("Error fetching attendance. Check console.");
+        }
+      });
+    });
+  </script>
+  <div class="card mt-6">
+  <h3 class="text-lg font-semibold mb-4">Check Your Attendance</h3>
+  <div class="flex flex-col sm:flex-row items-center gap-4 mb-4">
+    <input type="text" id="studentIdInput" placeholder="Enter your UID" class="border rounded-lg p-2 w-full sm:w-1/3" />
+    <button id="checkAttendanceBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg">Check</button>
+  </div>
+
+  <div id="attendanceResult" class="hidden w-full">
+    <p class="mb-2 font-medium" id="studentInfo"></p>
+    <p class="mb-2 font-medium" id="attendanceText"></p>
+    <div class="w-full bg-gray-200 rounded-full h-6">
+      <div id="attendanceBar" class="h-6 rounded-full bg-green-500" style="width: 0%"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
